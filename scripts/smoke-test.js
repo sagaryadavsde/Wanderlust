@@ -5,6 +5,7 @@ const Listing = require("../models/listing");
 const validListingRequest = { 
   listing: { title: "Cozy beach villa", description: "A comfortable stay close to the beach.", price: "1200", location: "Goa", country: "India", image: { url: "" } } };
 assert.equal(listingRequestSchema.validate(validListingRequest).error, undefined, "valid listing request should pass Joi validation");
+assert.equal(listingRequestSchema.validate({ listing: { ...validListingRequest.listing, image: { filename: "stay.png", url: "data:image/png;base64,aGVsbG8=" } } }).error, undefined, "uploaded image data URL should pass listing validation");
 assert.ok(listingRequestSchema.validate({ listing: { ...validListingRequest.listing, price: "0" } }).error, "zero price should fail Joi validation");
 const validReviewRequest = { review: { rating: "5", comment: "A wonderful stay!" } };
 assert.equal(reviewRequestSchema.validate(validReviewRequest).error, undefined, "valid review request should pass Joi validation");

@@ -3,8 +3,6 @@ const express = require('express');
 const app = express();
 const mongoose = require('mongoose');
 const path = require('path');
-const fs = require('fs/promises');
-const crypto = require('crypto');
 const methodOverride = require('method-override');
 const ejsMate = require('ejs-mate');
 const session = require('express-session');
@@ -70,11 +68,15 @@ const multipartListingUpload = (req, res, next) => {
 };
 
 const PORT = process.env.PORT || 8080;
-const MONGO_URL = process.env.MONGO_URL || 'mongodb://127.0.0.1:27017/wanderlust';
-const SESSION_SECRET = process.env.SESSION_SECRET || 'change-this-secret-before-deployment';
+const isProduction = process.env.NODE_ENV === 'production';
+const MONGO_URL = process.env.MONGO_URL || (isProduction ? '' : 'mongodb://127.0.0.1:27017/wanderlust');
+const SESSION_SECRET = process.env.SESSION_SECRET || (isProduction ? '' : 'change-this-secret-before-deployment');
+if (isProduction && !MONGO_URL) throw new Error('MONGO_URL must be configured in the production environment.');
+if (isProduction && !SESSION_SECRET) throw new Error('SESSION_SECRET must be configured in the production environment.');
 app.engine('ejs', ejsMate);
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
+if (isProduction) app.set('trust proxy', 1);
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 app.use(methodOverride('_method'));
@@ -113,14 +115,10 @@ const loadListing = wrapAsync(async (req, res, next) => {
   res.locals.listing = listing; next();
 });
 const dateOnly = value => { const d = new Date(value); d.setUTCHours(0, 0, 0, 0); return d; };
-const saveListingImage = async image => {
-  const extensionByType = { 'image/jpeg': '.jpg', 'image/png': '.png', 'image/gif': '.gif', 'image/webp': '.webp' };
-  const storedFilename = `${crypto.randomUUID()}${extensionByType[image.type]}`;
-  const uploadDirectory = path.join(__dirname, 'public', 'uploads');
-  await fs.mkdir(uploadDirectory, { recursive: true });
-  await fs.writeFile(path.join(uploadDirectory, storedFilename), image.data, { flag: 'wx' });
-  return { filename: image.filename, url: `/uploads/${storedFilename}` };
-};
+const saveListingImage = image => ({
+  filename: image.filename,
+  url: `data:${image.type};base64,${image.data.toString('base64')}`,
+});
 
 app.get('/', (req, res) => res.redirect('/listings'));
 app.get('/listings', wrapAsync(async (req, res) => {

@@ -25,6 +25,12 @@ A Node.js, Express, EJS, and MongoDB property-rental demo with customer accounts
 5. Start the app: `npm start`
 6. Open `http://localhost:8080`.
 
+## Deploy on Render
+
+Create a Node.js Web Service connected to this repository. Use `npm install` as the build command and `npm start` as the start command. Render sets `NODE_ENV=production` for Node.js services and supplies `PORT` automatically. Add `MONGO_URL` (your MongoDB Atlas connection string) and a long, unique `SESSION_SECRET` in the service's Environment settings. Do not commit `.env` or paste secret values into source files.
+
+For Atlas connectivity, add the Render service's outbound IP ranges to the Atlas project's Network Access list. Uploaded listing images are saved in MongoDB so they continue working after a Render restart or redeploy.
+
 To make the admin account, set `ADMIN_EMAIL` before starting the app, then sign up using that exact email. Admin role is assigned only at account creation; do not expose this setting publicly.
 
 ## Seed demo listings
