@@ -1,0 +1,82 @@
+<% layout("/layouts/boilerplate") %>
+<div class="detail-page">
+    <a href="/listings" class="back-link"><i class="fa-solid fa-arrow-left me-2"></i>Back to all stays</a>
+    <div class="detail-heading">
+        <div><p class="eyebrow">YOUR NEXT GETAWAY</p><h1><%= listing.title %></h1><p class="muted-text"><i class="fa-solid fa-location-dot me-2"></i><%= listing.location %>, <%= listing.country %></p></div>
+        <div class="detail-price"><strong>₹<%= Number(listing.price || 0).toLocaleString("en-IN") %></strong><span>/ night</span></div>
+    </div>
+    <article class="detail-card">
+        <img src="<%= listing.image && listing.image.url ? listing.image.url : 'https://images.unsplash.com/photo-1564013799919-ab600027ffc6?auto=format&fit=crop&w=1600&q=80' %>" class="detail-image" alt="<%= listing.title %>" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1564013799919-ab600027ffc6?auto=format&fit=crop&w=1600&q=80';">
+        <div class="detail-content">
+            <h2>About this stay</h2>
+            <p class="detail-description"><%= listing.description %></p>
+            <div class="detail-meta">
+                <span><i class="fa-solid fa-house me-2"></i>Entire place listing</span>
+                <span><i class="fa-solid fa-globe me-2"></i><%= listing.country %></span>
+                <span><i class="fa-solid fa-star me-2"></i>
+                    <% const reviewCount = (listing.reviews || []).length; %>
+                    <% const averageRating = reviewCount ? (listing.reviews.reduce((sum, review) => sum + review.rating, 0) / reviewCount).toFixed(1) : null; %>
+                    <%= averageRating ? averageRating + ' / 5 (' + reviewCount + (reviewCount === 1 ? ' review)' : ' reviews)') : 'No reviews yet' %>
+                </span>
+            </div>
+            <% if (currentUser && (currentUser.role === 'admin' || (listing.owner && String(listing.owner._id || listing.owner) === currentUser.id))) { %>
+            <div class="detail-actions">
+                <a href="/listings/<%= listing._id %>/edit" class="btn btn-dark"><i class="fa-solid fa-pen me-2"></i>Edit listing</a>
+                <form method="POST" action="/listings/<%= listing._id %>?_method=DELETE" class="delete-form" onsubmit="return confirm('Delete this listing?');"><button type="submit" class="btn btn-outline-danger"><i class="fa-regular fa-trash-can me-2"></i>Delete listing</button></form>
+            </div>
+            <% } %>
+        </div>
+    </article>
+
+    <section class="reviews-section" id="reviews">
+        <div class="reviews-heading">
+            <div>
+                <p class="eyebrow">GUEST EXPERIENCES</p>
+                <h2>Reviews and ratings</h2>
+            </div>
+            <span class="review-summary"><i class="fa-solid fa-star"></i>
+                <%= averageRating ? averageRating : '—' %>
+                <span>(<%= reviewCount %>)</span>
+            </span>
+        </div>
+
+        <% if (currentUser) { %>
+        <form action="/listings/<%= listing._id %>/reviews" method="POST" class="review-form needs-validation" novalidate>
+            <h3>Share your experience</h3>
+            <div class="row g-3"><div class="col-md-6"><label for="review-rating" class="form-label">Rating</label><select id="review-rating" class="form-select" name="review[rating]" required><option value="" selected disabled>Choose a rating</option><option value="5">★★★★★ — Excellent</option><option value="4">★★★★ — Very good</option><option value="3">★★★ — Good</option><option value="2">★★ — Fair</option><option value="1">★ — Poor</option></select></div>
+            <div class="col-12"><label for="review-comment" class="form-label">Your review</label><textarea id="review-comment" class="form-control" name="review[comment]" rows="3" minlength="5" maxlength="1000" placeholder="What did you like about this stay?" required></textarea></div></div>
+            <button class="btn btn-danger mt-3" type="submit"><i class="fa-regular fa-paper-plane me-2"></i>Submit review</button>
+        </form>
+        <% } else { %><div class="alert alert-light border">Please <a href="/login?returnTo=/listings/<%= listing._id %>#reviews">log in</a> to leave a review.</div><% } %>
+
+        <section class="booking-panel mt-4 p-4 border rounded-4">
+          <h2 class="h4">Book this stay</h2><p class="text-secondary">₹<%= Number(listing.price || 0).toLocaleString('en-IN') %> per night · No real payment is collected in this demo.</p>
+          <% if (currentUser) { %>
+            <% if (listing.owner && String(listing.owner._id || listing.owner) === currentUser.id) { %><p class="mb-0">This is your listing. Guests can book it from their accounts.</p><% } else { %>
+            <form action="/listings/<%= listing._id %>/bookings" method="POST" class="row g-3">
+              <div class="col-sm-4"><label class="form-label" for="checkIn">Check-in</label><input class="form-control" type="date" id="checkIn" name="checkIn" min="<%= new Date().toISOString().slice(0,10) %>" required></div>
+              <div class="col-sm-4"><label class="form-label" for="checkOut">Check-out</label><input class="form-control" type="date" id="checkOut" name="checkOut" min="<%= new Date().toISOString().slice(0,10) %>" required></div>
+              <div class="col-sm-4"><label class="form-label" for="guests">Guests</label><input class="form-control" type="number" id="guests" name="guests" min="1" max="16" value="1" required></div>
+              <div class="col-12"><button class="btn btn-danger" type="submit">Reserve stay</button></div>
+            </form><% } %>
+          <% } else { %><a class="btn btn-danger" href="/login?returnTo=/listings/<%= listing._id %>">Log in to book</a><% } %>
+        </section>
+
+        <% if (reviewCount === 0) { %>
+            <div class="reviews-empty"><i class="fa-regular fa-comments"></i><p>Be the first to share your experience.</p></div>
+        <% } else { %>
+            <div class="review-grid">
+                <% listing.reviews.slice().sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)).forEach((review) => { %>
+                    <article class="review-card">
+                        <div class="review-card-top">
+                            <div class="review-avatar"><%= review.author.trim().charAt(0).toUpperCase() %></div>
+                            <div><h3><%= review.author %></h3><p><%= new Date(review.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) %></p></div>
+                            <span class="review-stars" aria-label="Rated <%= review.rating %> out of 5"><%= '★'.repeat(review.rating) %><span><%= '★'.repeat(5 - review.rating) %></span></span>
+                        </div>
+                        <p class="review-comment"><%= review.comment %></p>
+                    </article>
+                <% }) %>
+            </div>
+        <% } %>
+    </section>
+</div>

@@ -1,0 +1,48 @@
+<% layout("/layouts/boilerplate") %>
+
+<section class="listings-header">
+    <div>
+        <p class="eyebrow">FIND YOUR NEXT GETAWAY</p>
+        <h1>Explore stays</h1>
+        <p class="muted-text">Find a place that feels like your own.</p>
+    </div>
+    <a href="/listings/new" class="btn btn-dark add-listing-top"><i class="fa-solid fa-plus me-2"></i>Become a host</a>
+</section>
+
+<form action="/listings" method="GET" class="search-form" role="search">
+    <label class="visually-hidden" for="listing-search">Search listings</label>
+    <i class="fa-solid fa-magnifying-glass"></i>
+    <input id="listing-search" type="search" name="search" value="<%= search %>" placeholder="Search by title, location, or country" />
+    <button type="submit" class="btn btn-danger">Search</button>
+    <% if (search) { %><a href="/listings" class="clear-search">Clear</a><% } %>
+</form>
+
+<% if (allListings.length === 0) { %>
+    <div class="empty-state">
+        <i class="fa-regular fa-compass"></i>
+        <h2><%= search ? "No matching stays found" : "No stays added yet" %></h2>
+        <p><%= search ? "Try another title, location, or country." : "Be the first to host a stay on Wanderlust." %></p>
+        <% if (!search) { %><a href="/listings/new" class="btn btn-danger">Add the first stay</a><% } %>
+    </div>
+<% } else { %>
+    <p class="results-count"><%= allListings.length %> <%= allListings.length === 1 ? "stay" : "stays" %><%= search ? " matching ‘" + search + "’" : " to explore" %></p>
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-4 g-4 listing-grid">
+        <% allListings.forEach((listing) => { %>
+            <div class="col">
+                <a href="/listings/<%= listing._id %>" class="listing-link">
+                    <article class="listing-card h-100">
+                        <div class="listing-image-wrap">
+                            <img src="<%= listing.image && listing.image.url ? listing.image.url : 'https://images.unsplash.com/photo-1564013799919-ab600027ffc6?auto=format&fit=crop&w=1200&q=80' %>" class="listing-image" alt="<%= listing.title %>" loading="lazy" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1564013799919-ab600027ffc6?auto=format&fit=crop&w=1200&q=80';">
+                            <span class="image-badge"><i class="fa-solid fa-location-dot me-1"></i><%= listing.location %></span>
+                        </div>
+                        <div class="listing-card-body">
+                            <h2><%= listing.title %></h2>
+                            <p class="listing-location"><%= listing.country %></p>
+                            <p class="listing-price"><strong>₹<%= Number(listing.price || 0).toLocaleString("en-IN") %></strong> <span>/ night</span></p>
+                        </div>
+                    </article>
+                </a>
+            </div>
+        <% }) %>
+    </div>
+<% } %>

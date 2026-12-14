@@ -1,0 +1,8 @@
+<% layout('/layouts/boilerplate') %>
+<div class="auth-wrapper"><section class="auth-card"><p class="eyebrow">START YOUR JOURNEY</p><h1>Create your account</h1><p class="text-secondary">Join Wanderlust to book stays or become a host.</p>
+<form action="/signup" method="POST" class="mt-4">
+  <div class="mb-3"><label class="form-label" for="username">Username</label><input class="form-control" id="username" name="username" minlength="3" maxlength="30" pattern="[A-Za-z0-9_]+" autocomplete="username" required><div class="form-text">3–30 letters, numbers, or underscores.</div></div>
+  <div class="mb-3"><label class="form-label" for="email">Email</label><input class="form-control" id="email" type="email" name="email" autocomplete="email" required></div>
+  <div class="mb-3"><label class="form-label" for="password">Password</label><input class="form-control" id="password" type="password" name="password" minlength="8" autocomplete="new-password" required><div class="form-text">Use at least 8 characters.</div></div>
+  <button class="btn btn-danger w-100" type="submit">Create account</button>
+</form><p class="mt-4 mb-0 text-center">Already have an account? <a href="/login">Log in</a></p></section></div>

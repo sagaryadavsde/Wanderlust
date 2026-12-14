@@ -1,0 +1,20 @@
+<nav class="navbar navbar-expand-lg bg-white border-bottom sticky-top">
+  <div class="container">
+    <a class="navbar-brand wanderlust-brand" href="/listings"><i class="fa-regular fa-compass me-2"></i>Wanderlust</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"><span class="navbar-toggler-icon"></span></button>
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <div class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
+        <a class="nav-link" href="/listings">Explore stays</a>
+        <% if (currentUser) { %>
+          <a class="nav-link" href="/bookings">My bookings</a>
+          <a class="nav-link" href="/listings/new">Become a host</a>
+          <span class="navbar-text small text-secondary">Hi, <%= currentUser.username %><% if (currentUser.role === 'admin') { %> · Admin<% } %></span>
+          <form action="/logout" method="POST" class="d-inline"><button class="btn btn-outline-dark btn-sm" type="submit">Log out</button></form>
+        <% } else { %>
+          <a class="nav-link" href="/login">Log in</a>
+          <a class="btn btn-danger btn-sm px-3" href="/signup">Sign up</a>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</nav>

@@ -1,0 +1,8 @@
+<% layout('/layouts/boilerplate') %>
+<div class="auth-wrapper"><section class="auth-card"><p class="eyebrow">WELCOME BACK</p><h1>Log in to Wanderlust</h1><p class="text-secondary">Your next getaway is just a few clicks away.</p>
+<form action="/login" method="POST" class="mt-4">
+  <input type="hidden" name="returnTo" value="<%= returnTo %>">
+  <div class="mb-3"><label class="form-label" for="identity">Username or email</label><input class="form-control" id="identity" name="identity" autocomplete="username" required></div>
+  <div class="mb-3"><label class="form-label" for="password">Password</label><input class="form-control" id="password" type="password" name="password" autocomplete="current-password" required></div>
+  <button class="btn btn-danger w-100" type="submit">Log in</button>
+</form><p class="mt-4 mb-0 text-center">New to Wanderlust? <a href="/signup">Create an account</a></p></section></div>

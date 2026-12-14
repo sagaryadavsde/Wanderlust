@@ -1,0 +1,40 @@
+<% layout("/layouts/boilerplate") %>
+<div class="form-page">
+    <a href="/listings" class="back-link"><i class="fa-solid fa-arrow-left me-2"></i>Back to all stays</a>
+    <div class="form-heading"><p class="eyebrow">SHARE A PLACE</p><h1>Add a new stay</h1><p class="muted-text">Enter the details below to add a property to Wanderlust.</p></div>
+    <form action="/listings" method="POST" enctype="multipart/form-data" novalidate class="needs-validation listing-form">
+        <div class="mb-3">
+            <label for="title" class="form-label">Property title <span class="required-mark">*</span></label>
+            <input id="title" type="text" name="listing[title]" placeholder="e.g. Cozy beachside villa" class="form-control" minlength="3" maxlength="100" required>
+            <div class="invalid-feedback">Enter a title with at least 3 characters.</div>
+        </div>
+        <div class="mb-3">
+            <label for="description" class="form-label">Description <span class="required-mark">*</span></label>
+            <textarea id="description" name="listing[description]" placeholder="What makes this stay special?" class="form-control" rows="4" minlength="10" maxlength="2000" required></textarea>
+            <div class="invalid-feedback">Enter a description with at least 10 characters.</div>
+        </div>
+        <div class="mb-3">
+            <label for="image" class="form-label">Property image <span class="optional-label">(optional)</span></label>
+            <input id="image" type="file" name="listingImage" accept="image/jpeg,image/png,image/gif,image/webp" class="form-control">
+            <div class="form-text">JPG, PNG, GIF, or WebP. Maximum file size: 5 MB.</div>
+        </div>
+        <div class="row">
+            <div class="mb-3 col-md-4">
+                <label for="price" class="form-label">Price per night (₹) <span class="required-mark">*</span></label>
+                <input id="price" type="number" name="listing[price]" placeholder="1200" min="1" max="10000000" step="1" class="form-control" required>
+                <div class="invalid-feedback">Enter a price greater than ₹0.</div>
+            </div>
+            <div class="mb-3 col-md-8">
+                <label for="country" class="form-label">Country <span class="required-mark">*</span></label>
+                <input id="country" type="text" name="listing[country]" placeholder="India" minlength="2" class="form-control" required>
+                <div class="invalid-feedback">Enter a country.</div>
+            </div>
+        </div>
+        <div class="mb-4">
+            <label for="location" class="form-label">Location / city <span class="required-mark">*</span></label>
+            <input id="location" type="text" name="listing[location]" placeholder="Goa" minlength="2" class="form-control" required>
+            <div class="invalid-feedback">Enter a location.</div>
+        </div>
+        <button type="submit" class="btn btn-danger form-submit"><i class="fa-solid fa-plus me-2"></i>Add stay</button>
+    </form>
+</div>
