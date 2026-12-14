@@ -1,4 +1,6 @@
 # Wanderlust — Airbnb-inspired Full-Stack College Project
+## Live Demo
+https://wanderlust-wpoi.onrender.com
 
 A Node.js, Express, EJS, and MongoDB property-rental demo with customer accounts, host listings, authorization, reservations, reviews, and search.
 
